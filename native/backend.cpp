@@ -138,7 +138,7 @@ extern "C" JNIEXPORT jint JNICALL Java_com_bigcitylegacy_backend_BackendActivity
         {api.class_get_method_from_name(finder, "Update", 0), 0x99CC8C, reinterpret_cast<void *>(Update), reinterpret_cast<void **>(&originalUpdate)},
         {api.class_get_method_from_name(finder, "LoadFromSite", 0), 0x99D25C, reinterpret_cast<void *>(LoadFromSite), reinterpret_cast<void **>(&originalLoad)}
     };
-    Dl_info info{};
+        Dl_info info{};
     if (!dladdr(reinterpret_cast<void *>(api.domain_get), &info)) return -2;
     auto base = reinterpret_cast<uintptr_t>(info.dli_fbase);
     for (auto &hook : hooks) {
@@ -172,10 +172,11 @@ extern "C" JNIEXPORT jint JNICALL Java_com_bigcitylegacy_backend_BackendActivity
     Invoke(ctor, endpoint, ctorArgs, ok);
     if (!ok) { api.gchandle_free(hostHandle); return -6; }
     endpointHandle = api.gchandle_new(endpoint, false);
-    std::vector<void *> installed;
+            std::vector<void *> installed;
     for (auto &hook : hooks) {
-        auto target = reinterpret_cast<void *>(base + hook.rva);
-        if (DobbyHook(target, reinterpret_cast<dobby_dummy_func_t>(hook.replacement), reinterpret_cast<dobby_dummy_func_t *>(hook.original)) != 0) {
+        if (!hook.method) continue;
+        auto target = *reinterpret_cast<void * const *>(hook.method);
+        if (!target || DobbyHook(target, reinterpret_cast<dobby_dummy_func_t>(hook.replacement), reinterpret_cast<dobby_dummy_func_t *>(hook.original)) != 0) {
             for (auto at = installed.rbegin(); at != installed.rend(); ++at) DobbyDestroy(*at);
             api.gchandle_free(hostHandle);
             api.gchandle_free(endpointHandle);
