@@ -96,10 +96,11 @@ static void Request(Object *self, Object *channel, Object *, Object *url, float 
         __android_log_print(ANDROID_LOG_INFO, "Backend1018", "Request %s", route.c_str());
         lastRoute = route;
     }
-    originalRequest(self, channel, api.gchandle_get_target(endpointHandle), url, timeout, method);
+originalRequest(self, channel, api.gchandle_get_target(endpointHandle), url, timeout, method);
 }
-static void Update(Object *self, Method *method);
+static void Update(Object *self, Method *method) {
     GetLink(self, nullptr, false, linkMethod);
+    originalUpdate(self, method);
 }
 static void LoadFromSite(Object *, Method *) {}
 struct Hook {
