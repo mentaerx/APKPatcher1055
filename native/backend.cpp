@@ -96,7 +96,7 @@ static void Request(Object *self, Object *channel, Object *, Object *url, float 
         __android_log_print(ANDROID_LOG_INFO, "Backend1018", "Request %s", route.c_str());
         lastRoute = route;
     }
-originalRequest(self, channel, api.gchandle_get_target(endpointHandle), url, timeout, method);
+originalRequest(self, channel, api.gchandle_get_target(hostHandle), url, timeout, method);
 }
 static void Update(Object *self, Method *method) {
     GetLink(self, nullptr, false, linkMethod);
@@ -154,12 +154,13 @@ extern "C" JNIEXPORT jint JNICALL Java_com_bigcitylegacy_backend_BackendActivity
         bool match = type && std::strcmp(type, "System.Net.IPAddress") == 0;
         api.free(type);
         if (match) { ctor = method; break; }
-    }
     if (!parse || !ctor) return -4;
     const char *host = env->GetStringUTFChars(ip, nullptr);
+    std::string fullUrl = std::string("http://") + host + ":" + std::to_string(port);
     auto hostObject = api.string_new(host);
+    auto urlObject = api.string_new(fullUrl.c_str());
     env->ReleaseStringUTFChars(ip, host);
-    hostHandle = api.gchandle_new(hostObject, false);
+    hostHandle = api.gchandle_new(urlObject, false);
     bool ok = false;
     void *parseArgs[] = {hostObject};
     auto address = Invoke(parse, nullptr, parseArgs, ok);
