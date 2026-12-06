@@ -47,8 +47,8 @@ static bool ready = false;
 static uint32_t endpointHandle, hostHandle;
 static int configuredPort;
 static Method *linkMethod;
-using LinkFn = Object *(*)(Object *, Object *, int, bool, Method *);
-using RequestFn = void (*)(Object *, Object *, Object *, Object *, float, int, Method *);
+using LinkFn = Object *(*)(Object *, Object *, bool, Method *);
+using RequestFn = void (*)(Object *, Object *, Object *, Object *, float, Method *);
 using UpdateFn = void (*)(Object *, Method *);
 static LinkFn originalLink;
 static RequestFn originalRequest;
@@ -81,10 +81,10 @@ static Object *Invoke(Method *method, Object *self, void **args, bool &ok) {
     }
     return result;
 }
-static Object *GetLink(Object *self, Object *, int, bool, Method *method) {
-    return originalLink(self, api.gchandle_get_target(hostHandle), configuredPort, false, method);
+static Object *GetLink(Object *self, Object *, bool, Method *method) {
+    return originalLink(self, api.gchandle_get_target(hostHandle), false, method);
 }
-static void Request(Object *self, Object *channel, Object *, Object *url, float timeout, int, Method *method) {
+static void Request(Object *self, Object *channel, Object *, Object *url, float timeout, Method *method) {
     std::string route;
     if (url) {
         auto chars = api.string_chars(url);
@@ -96,11 +96,10 @@ static void Request(Object *self, Object *channel, Object *, Object *url, float 
         __android_log_print(ANDROID_LOG_INFO, "Backend1018", "Request %s", route.c_str());
         lastRoute = route;
     }
-    originalRequest(self, channel, api.gchandle_get_target(endpointHandle), url, timeout, 1, method);
+    originalRequest(self, channel, api.gchandle_get_target(endpointHandle), url, timeout, method);
 }
-static void Update(Object *self, Method *method) {
-    GetLink(self, nullptr, 0, false, linkMethod);
-    originalUpdate(self, method);
+static void Update(Object *self, Method *method);
+    GetLink(self, nullptr, false, linkMethod);
 }
 static void LoadFromSite(Object *, Method *) {}
 struct Hook {
@@ -131,12 +130,12 @@ extern "C" JNIEXPORT jint JNICALL Java_com_bigcitylegacy_backend_BackendActivity
     auto addressClass = FindClass("System.Net", "IPAddress");
     auto endpointClass = FindClass("System.Net", "IPEndPoint");
     if (!finder || !req || !addressClass || !endpointClass) return 0;
-    linkMethod = api.class_get_method_from_name(finder, "GetOrCreateLink", 3);
+    linkMethod = api.class_get_method_from_name(finder, "GetOrCreateLink", 2);
     Hook hooks[] = {
-        {linkMethod, 0x6D58A0, reinterpret_cast<void *>(GetLink), reinterpret_cast<void **>(&originalLink)},
-        {api.class_get_method_from_name(req, ".ctor", 5), 0xA03100, reinterpret_cast<void *>(Request), reinterpret_cast<void **>(&originalRequest)},
-        {api.class_get_method_from_name(finder, "Update", 0), 0x6D61E4, reinterpret_cast<void *>(Update), reinterpret_cast<void **>(&originalUpdate)},
-        {api.class_get_method_from_name(finder, "LoadFromSite", 0), 0x6D68B4, reinterpret_cast<void *>(LoadFromSite), reinterpret_cast<void **>(&originalLoad)}
+        {linkMethod, 0x99C190, reinterpret_cast<void *>(GetLink), reinterpret_cast<void **>(&originalLink)},
+        {api.class_get_method_from_name(req, ".ctor", 4), 0x2C15270, reinterpret_cast<void *>(Request), reinterpret_cast<void **>(&originalRequest)},
+        {api.class_get_method_from_name(finder, "Update", 0), 0x99CC8C, reinterpret_cast<void *>(Update), reinterpret_cast<void **>(&originalUpdate)},
+        {api.class_get_method_from_name(finder, "LoadFromSite", 0), 0x99D25C, reinterpret_cast<void *>(LoadFromSite), reinterpret_cast<void **>(&originalLoad)}
     };
     Dl_info info{};
     if (!dladdr(reinterpret_cast<void *>(api.domain_get), &info)) return -2;
