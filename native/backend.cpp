@@ -141,11 +141,10 @@ extern "C" JNIEXPORT jint JNICALL Java_com_bigcitylegacy_backend_BackendActivity
         Dl_info info{};
     if (!dladdr(reinterpret_cast<void *>(api.domain_get), &info)) return -2;
     auto base = reinterpret_cast<uintptr_t>(info.dli_fbase);
-    for (auto &hook : hooks) {
-        if (!hook.method) {
-            __android_log_print(ANDROID_LOG_ERROR, "Backend1018", "Unsupported method layout at %x", static_cast<unsigned>(hook.rva));
-            return -3;
-        }
+    if (!hooks[0].method) return -31;
+    if (!hooks[1].method) return -32;
+    if (!hooks[2].method) return -33;
+    if (!hooks[3].method) return -34;
     }
     auto parse = api.class_get_method_from_name(addressClass, "Parse", 1);
     Method *ctor = nullptr;
@@ -174,9 +173,8 @@ extern "C" JNIEXPORT jint JNICALL Java_com_bigcitylegacy_backend_BackendActivity
     endpointHandle = api.gchandle_new(endpoint, false);
             std::vector<void *> installed;
     for (auto &hook : hooks) {
-        if (!hook.method) continue;
-        auto target = *reinterpret_cast<void * const *>(hook.method);
-        if (!target || DobbyHook(target, reinterpret_cast<dobby_dummy_func_t>(hook.replacement), reinterpret_cast<dobby_dummy_func_t *>(hook.original)) != 0) {
+        auto target = reinterpret_cast<void *>(base + hook.rva);
+        if (DobbyHook(target, reinterpret_cast<dobby_dummy_func_t>(hook.replacement), reinterpret_cast<dobby_dummy_func_t *>(hook.original)) != 0) {
             for (auto at = installed.rbegin(); at != installed.rend(); ++at) DobbyDestroy(*at);
             api.gchandle_free(hostHandle);
             api.gchandle_free(endpointHandle);
@@ -185,6 +183,6 @@ extern "C" JNIEXPORT jint JNICALL Java_com_bigcitylegacy_backend_BackendActivity
         installed.push_back(target);
     }
     ready = true;
-    __android_log_print(ANDROID_LOG_INFO, "Backend1018", "Hooks installed for verified ARMv7 10.18");
+    __android_log_print(ANDROID_LOG_INFO, "Backend1018", "Hooks installed for ARMv7 10.55");
     return 1;
 }
