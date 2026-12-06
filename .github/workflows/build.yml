@@ -4,7 +4,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -13,7 +13,7 @@ jobs:
       - name: Install SDK 28 and NDK r16b
         run: |
           set +o pipefail
-          sudo apt-get update && sudo apt-get install -y ninja-build unzip
+          sudo apt-get update && sudo apt-get install -y ninja-build unzip libncurses5
           yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=/usr/local/lib/android/sdk "platforms;android-28" "build-tools;28.0.3" >/dev/null
           curl -fsSL https://dl.google.com/android/repository/android-ndk-r16b-linux-x86_64.zip -o ndk.zip
           unzip -q ndk.zip
