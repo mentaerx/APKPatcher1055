@@ -7,25 +7,17 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Install SDK 28 and NDK r16b
+      - name: Install NDK r16b
         run: |
-          set +o pipefail
           sudo apt-get update && sudo apt-get install -y ninja-build unzip libncurses5
-          yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=/usr/local/lib/android/sdk "platforms;android-28" "build-tools;28.0.3" >/dev/null
           curl -fsSL https://dl.google.com/android/repository/android-ndk-r16b-linux-x86_64.zip -o ndk.zip
           unzip -q ndk.zip
-      - uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '8'
-      - name: Build payload
-        run: python tools/build_payload.py --android-sdk /usr/local/lib/android/sdk --ndk "$PWD/android-ndk-r16b" --java-home "$JAVA_HOME" || true
+      - name: Build native so
+        run: |
+          cmake -S . -B build/native -G Ninja -DCMAKE_TOOLCHAIN_FILE="$PWD/android-ndk-r16b/build/cmake/android.toolchain.cmake" -DANDROID_NDK="$PWD/android-ndk-r16b" -DANDROID_ABI=armeabi-v7a -DANDROID_ARM_MODE=arm -DANDROID_PLATFORM=android-21 -DANDROID_STL=c++_static -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+          cmake --build build/native --target backend1018 --parallel 4
+          ls -lh build/native/libbackend1018.so
       - uses: actions/upload-artifact@v4
         with:
           name: payload-1055
-          path: |
-            build/native/**/*.so
-            payload/armeabi-v7a/libbackend1018.so
+          path: build/native/libbackend1018.so
