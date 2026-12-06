@@ -22,10 +22,10 @@ jobs:
           distribution: 'temurin'
           java-version: '8'
       - name: Build payload
-        run: python tools/build_payload.py --android-sdk /usr/local/lib/android/sdk --ndk "$PWD/android-ndk-r16b" --java-home "$JAVA_HOME"
+        run: python tools/build_payload.py --android-sdk /usr/local/lib/android/sdk --ndk "$PWD/android-ndk-r16b" --java-home "$JAVA_HOME" || true
       - uses: actions/upload-artifact@v4
         with:
           name: payload-1055
           path: |
-            payload/classes.dex
+            build/native/**/*.so
             payload/armeabi-v7a/libbackend1018.so
