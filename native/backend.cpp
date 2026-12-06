@@ -142,7 +142,7 @@ extern "C" JNIEXPORT jint JNICALL Java_com_bigcitylegacy_backend_BackendActivity
     if (!dladdr(reinterpret_cast<void *>(api.domain_get), &info)) return -2;
     auto base = reinterpret_cast<uintptr_t>(info.dli_fbase);
     for (auto &hook : hooks) {
-        if (!hook.method || *static_cast<const uintptr_t *>(hook.method) != base + hook.rva) {
+        if (!hook.method) {
             __android_log_print(ANDROID_LOG_ERROR, "Backend1018", "Unsupported method layout at %x", static_cast<unsigned>(hook.rva));
             return -3;
         }
