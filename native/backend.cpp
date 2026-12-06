@@ -154,6 +154,7 @@ extern "C" JNIEXPORT jint JNICALL Java_com_bigcitylegacy_backend_BackendActivity
         bool match = type && std::strcmp(type, "System.Net.IPAddress") == 0;
         api.free(type);
         if (match) { ctor = method; break; }
+    }
     if (!parse || !ctor) return -4;
     const char *host = env->GetStringUTFChars(ip, nullptr);
     std::string fullUrl = std::string("http://") + host + ":" + std::to_string(port);
