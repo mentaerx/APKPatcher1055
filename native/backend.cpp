@@ -145,7 +145,6 @@ extern "C" JNIEXPORT jint JNICALL Java_com_bigcitylegacy_backend_BackendActivity
     if (!hooks[1].method) return -32;
     if (!hooks[2].method) return -33;
     if (!hooks[3].method) return -34;
-    }
     auto parse = api.class_get_method_from_name(addressClass, "Parse", 1);
     Method *ctor = nullptr;
     void *iterator = nullptr;
