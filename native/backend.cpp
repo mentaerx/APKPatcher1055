@@ -134,17 +134,13 @@ extern "C" JNIEXPORT jint JNICALL Java_com_bigcitylegacy_backend_BackendActivity
     linkMethod = api.class_get_method_from_name(finder, "GetOrCreateLink", 2);
     Hook hooks[] = {
     {linkMethod, 0x16C4B7C, reinterpret_cast<void *>(GetLink), reinterpret_cast<void **>(&originalLink)},
-        {api.class_get_method_from_name(req, ".ctor", 4), 0x3403010, reinterpret_cast<void *>(Request), reinterpret_cast<void **>(&originalRequest)},
-        {api.class_get_method_from_name(finder, "Update", 0), 0x16C5958, reinterpret_cast<void *>(Update), reinterpret_cast<void **>(&originalUpdate)},
-        {api.class_get_method_from_name(finder, "CheckRemoteSettingsPAPs", 1), 0x16C51E8, reinterpret_cast<void *>(LoadFromSite), reinterpret_cast<void **>(&originalLoad)}
+        {api.class_get_method_from_name(req, ".ctor", 4), 0x3403010, reinterpret_cast<void *>(Request), reinterpret_cast<void **>(&originalRequest)}
     };
         Dl_info info{};
     if (!dladdr(reinterpret_cast<void *>(api.domain_get), &info)) return -2;
     auto base = reinterpret_cast<uintptr_t>(info.dli_fbase);
     if (!hooks[0].method) return -31;
     if (!hooks[1].method) return -32;
-    if (!hooks[2].method) return -33;
-    if (!hooks[3].method) return -34;
     auto parse = api.class_get_method_from_name(addressClass, "Parse", 1);
     Method *ctor = nullptr;
     void *iterator = nullptr;
