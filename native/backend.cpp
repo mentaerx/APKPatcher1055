@@ -102,7 +102,7 @@ static void Update(Object *self, Method *method) {
     GetLink(self, nullptr, false, linkMethod);
     originalUpdate(self, method);
 }
-static void LoadFromSite(Object *, Method *) {}
+static void LoadFromSite(Object *, bool, Method *) {}
 struct Hook {
     Method *method;
     uintptr_t rva;
@@ -133,10 +133,10 @@ extern "C" JNIEXPORT jint JNICALL Java_com_bigcitylegacy_backend_BackendActivity
     if (!finder || !req || !addressClass || !endpointClass) return 0;
     linkMethod = api.class_get_method_from_name(finder, "GetOrCreateLink", 2);
     Hook hooks[] = {
-        {linkMethod, 0x99C190, reinterpret_cast<void *>(GetLink), reinterpret_cast<void **>(&originalLink)},
-        {api.class_get_method_from_name(req, ".ctor", 4), 0x2C15270, reinterpret_cast<void *>(Request), reinterpret_cast<void **>(&originalRequest)},
-        {api.class_get_method_from_name(finder, "Update", 0), 0x99CC8C, reinterpret_cast<void *>(Update), reinterpret_cast<void **>(&originalUpdate)},
-        {api.class_get_method_from_name(finder, "LoadFromSite", 0), 0x99D25C, reinterpret_cast<void *>(LoadFromSite), reinterpret_cast<void **>(&originalLoad)}
+    {linkMethod, 0x16C4B7C, reinterpret_cast<void *>(GetLink), reinterpret_cast<void **>(&originalLink)},
+        {api.class_get_method_from_name(req, ".ctor", 4), 0x3403010, reinterpret_cast<void *>(Request), reinterpret_cast<void **>(&originalRequest)},
+        {api.class_get_method_from_name(finder, "Update", 0), 0x16C5958, reinterpret_cast<void *>(Update), reinterpret_cast<void **>(&originalUpdate)},
+        {api.class_get_method_from_name(finder, "CheckRemoteSettingsPAPs", 1), 0x16C51E8, reinterpret_cast<void *>(LoadFromSite), reinterpret_cast<void **>(&originalLoad)}
     };
         Dl_info info{};
     if (!dladdr(reinterpret_cast<void *>(api.domain_get), &info)) return -2;
